@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Tap Chest Game</title>
+
+    <style>
+        body {
+            background: #111;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        input, button {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin: 5px;
+        }
+
+        .box {
+            border: 1px solid #555;
+            padding: 15px;
+            margin: 15px auto;
+            width: 300px;
+        }
+
+        .legendary { color: gold; }
+        .epic { color: violet; }
+        .rare { color: deepskyblue; }
+        .common { color: white; }
+    </style>
+</head>
+
+<body>
+
+    <h1>🪙 Tap Game</h1>
+
+    <div class="box">
+        <label for="playerName">Имя:</label>
+        <input type="text" id="playerName" placeholder="Введите имя">
+    </div>
+
+    <div class="box">
+        <p>Монеты: <span id="coins">0</span></p>
+        <button onclick="tap()">Тапнуть</button>
+    </div>
+
+    <div class="box">
+        <p>Цена сундука: 10 монет</p>
+        <button onclick="openChest()">Открыть сундук</button>
+    </div>
+
+    <div class="box">
+        <h3>🎒 Инвентарь</h3>
+        <ul id="inventory"></ul>
+    </div>
+
+<script>
+    // ----------------------------
+    // Загрузка данных при старте
+    // ----------------------------
+    let coins = parseInt(localStorage.getItem('coins')) || 0;
+    let inventory = JSON.parse(localStorage.getItem('inventory')) || [];
+    let playerName = localStorage.getItem('playerName') || "";
+
+    document.getElementById('coins').textContent = coins;
+    document.getElementById('playerName').value = playerName;
+
+    // Отобразим инвентарь
+    function renderInventory() {
+        let ul = document.getElementById('inventory');
+        ul.innerHTML = '';
+        for (let item of inventory) {
+            let li = document.createElement('li');
+            li.textContent = item.name;
+            li.className = item.rarity; // применяем цвет
+            ul.appendChild(li);
+        }
+    }
+
+    renderInventory();
+
+    // ----------------------------
+    // Логика игры
+    // ----------------------------
+    function tap() {
+        coins++;
+        document.getElementById("coins").textContent = coins;
+        saveData();
+    }
+
+    function openChest() {
+        if (coins < 10) {
+            alert("Не хватает монет!");
+            return;
+        }
+
+        coins -= 10;
+        document.getElementById("coins").textContent = coins;
+
+        let items = [
+            {name:"⚔ Меч", rarity:"common"},
+            {name:"🛡 Щит", rarity:"common"},
+            {name:"💎 Кристалл", rarity:"rare"},
+            {name:"🔥 Огненный шар", rarity:"epic"},
+            {name:"🌟 Амулет Легенды", rarity:"legendary"}
+        ];
+
+        // Генерация случайного предмета с учетом редкости
+        let rand = Math.random();
+        let item;
+        if(rand < 0.01) item = items.find(i => i.rarity==="legendary");
+        else if(rand < 0.10) item = items.find(i => i.rarity==="epic");
+        else if(rand < 0.30) item = items.find(i => i.rarity==="rare");
+        else item = items.find(i => i.rarity==="common");
+
+        inventory.push(item);
+        renderInventory();
+        saveData();
+    }
+
+    // ----------------------------
+    // Сохранение данных
+    // ----------------------------
+    function saveData() {
+        localStorage.setItem('coins', coins);
+        localStorage.setItem('inventory', JSON.stringify(inventory));
+        localStorage.setItem('playerName', document.getElementById('playerName').value);
+    }
+
+    // Обновляем имя при изменении
+    document.getElementById('playerName').addEventListener('input', saveData);
+
+</script>
+
+<a href="players.html">Игроки</a>
+
+</body>
+</html>
